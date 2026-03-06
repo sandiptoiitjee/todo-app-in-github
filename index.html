@@ -1,18 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo App</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<title>Simple Todo App</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:25px;
+    width:350px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+}
+
+.input-area{
+    display:flex;
+    margin-bottom:15px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    margin-left:5px;
+    padding:10px 15px;
+    border:none;
+    background:#007bff;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    border-bottom:1px solid #eee;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.delete{
+    background:red;
+    padding:5px 8px;
+    font-size:12px;
+}
+</style>
+
 </head>
+
 <body>
-    <div class="container">
-        <h1>Todo List</h1>
-        <input id="new-task" type="text" placeholder="Add a new task...">
-        <button onclick="addTask()">Add</button>
-        <ul id="todo-list"></ul>
-    </div>
-    <script src="app.js"></script>
+<div class="container">
+<h1>Todo App</h1>
+
+<div class="input-area">
+<input type="text" id="todoInput" placeholder="Add a task">
+<button onclick="addTodo()">Add</button>
+</div>
+
+<ul id="todoList"></ul>
+
+</div>
+<script>
+let todos = JSON.parse(localStorage.getItem("todos")) || [];
+function saveTodos(){
+    localStorage.setItem("todos", JSON.stringify(todos));
+}
+function renderTodos(){
+    const list = document.getElementById("todoList");
+    list.innerHTML="";
+
+    todos.forEach((todo,index)=>{
+        const li=document.createElement("li");
+
+        const span=document.createElement("span");
+        span.textContent=todo.text;
+        if(todo.completed) span.classList.add("completed");
+
+        span.onclick=()=>{
+            todos[index].completed=!todos[index].completed;
+            saveTodos();
+            renderTodos();
+        };
+
+        const del=document.createElement("button");
+        del.textContent="Delete";
+        del.classList.add("delete");
+
+        del.onclick=()=>{
+            todos.splice(index,1);
+            saveTodos();
+            renderTodos();
+        };
+
+        li.appendChild(span);
+        li.appendChild(del);
+
+        list.appendChild(li);
+    });
+}
+function addTodo(){
+    const input=document.getElementById("todoInput");
+    const text=input.value.trim();
+
+    if(text==="") return;
+
+    todos.push({
+        text:text,
+        completed:false
+    });
+
+    input.value="";
+    saveTodos();
+    renderTodos();
+}
+renderTodos();
+</script>
 </body>
 </html>
